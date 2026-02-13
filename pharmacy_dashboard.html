@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pharmacy Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; text-align: center; margin-top: 50px; }
+        .box { background: white; width: 350px; margin: auto; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        input, button { width: 90%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #ccc; }
+        button { cursor: pointer; background-color: #28a745; color: white; border: none; }
+        button:hover { background-color: #218838; }
+        #logoutBtn { background-color: #dc3545; }
+        #logoutBtn:hover { background-color: #c82333; }
+        #message { margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Pharmacy Dashboard</h2>
+
+    <input type="text" id="pharmacyName" placeholder="Pharmacy Name">
+    <input type="text" id="medicineName" placeholder="Medicine Name">
+    <input type="text" id="price" placeholder="Price (₹)">
+    <input type="text" id="location" placeholder="Location">
+    
+
+    <button id="addMedicineBtn">Add Medicine</button>
+    <button id="logoutBtn">Logout</button>
+
+    <p id="message"></p>
+</div>
+
+<script type="module">
+    import { auth, db } from "../js/firebase.js";
+    import { ref, push, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const medicineNameInput = document.getElementById("medicineName");
+    const priceInput = document.getElementById("price");
+    const locationInput = document.getElementById("location");
+    const addMedicineBtn = document.getElementById("addMedicineBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const msg = document.getElementById("message");
+
+    // ---------------- Protect Dashboard ----------------
+    onAuthStateChanged(auth, (user) => {
+        if (!user) {
+            window.location.href = "pharmacy_login.html";
+        }
+    });
+
+    // ---------------- Add Medicine ----------------
+    addMedicineBtn.addEventListener("click", async () => {
+   const pharmacyNameInput = document.getElementById("pharmacyName");
+
+    const name = medicineNameInput.value.trim().toLowerCase();
+    const price = priceInput.value.trim();
+    const location = locationInput.value.trim();
+    const user = auth.currentUser;
+
+    if (!pharmacyName || !name || !price || !location) {
+        msg.style.color = "red";
+        msg.innerText = "Please fill all fields!";
+        return;
+    }
+
+    try {
+        const medicinesRef = ref(db, "medicines");
+        const newRef = push(medicinesRef);
+
+        await set(newRef, {
+            pharmacyName,   // <-- store pharmacy name here
+            name,
+            price,
+            location,
+            pharmacyId: user.uid
+        });
+
+        msg.style.color = "green";
+        msg.innerText = "Medicine added successfully!";
+
+        pharmacyNameInput.value = "";
+        medicineNameInput.value = "";
+        priceInput.value = "";
+        locationInput.value = "";
+
+    } catch (error) {
+        msg.style.color = "red";
+        msg.innerText = "Error: " + error.message;
+    }
+});
+
+    // ---------------- Logout ----------------
+    logoutBtn.addEventListener("click", async () => {
+        try {
+            await signOut(auth);
+            window.location.href = "pharmacy_login.html";
+        } catch (error) {
+            msg.style.color = "red";
+            msg.innerText = "Error logging out: " + error.message;
+        }
+    });
+</script>
+
+
+</body>
+</html>

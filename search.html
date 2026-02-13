@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Medicines - MedNear</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 28px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        #locationInfo {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        input {
+            padding: 12px;
+            width: calc(100% - 120px);
+            border-radius: 5px;
+            border: 2px solid #ddd;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 12px 24px;
+            border-radius: 5px;
+            border: none;
+            background: #667eea;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        #searchBtn {
+            margin-left: 10px;
+        }
+
+        .card {
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .card h3 {
+            margin: 0 0 15px 0;
+            color: #667eea;
+            font-size: 22px;
+        }
+
+        .card p {
+            margin: 8px 0;
+            color: #555;
+            font-size: 15px;
+        }
+
+        .card p strong {
+            color: #333;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c33;
+            margin: 15px 0;
+        }
+
+        .info-message {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #1976d2;
+            margin: 15px 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .pharmacy-count {
+            background: #667eea;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            input {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            #searchBtn {
+                width: 100%;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Search Medicines 💊</h1>
+    <button onclick="window.location.href = 'index.html'">⬅ Back</button>
+</header>
+
+<div class="container">
+    <div id="locationInfo">Fetching your location...</div>
+
+    <div class="search-box">
+        <input type="text" id="medicineInput" placeholder="Enter medicine name (e.g., paracetamol, aspirin)">
+        <button id="searchBtn">Search</button>
+    </div>
+
+    <div id="results"></div>
+</div>
+
+<script type="module">
+import { db } from "./firebase.js";
+import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// Elements
+const resultsDiv = document.getElementById("results");
+const searchBtn = document.getElementById("searchBtn");
+const medicineInput = document.getElementById("medicineInput");
+const locationInfo = document.getElementById("locationInfo");
+
+// Get user's lat/lng and place from localStorage
+const userLat = localStorage.getItem("userLat");
+const userLng = localStorage.getItem("userLng");
+let userPlace = localStorage.getItem("userPlace");
+
+// Check if location is available
+if (!userLat || !userLng) {
+    locationInfo.innerHTML = '<span style="color: #c33;">⚠️ Location not available. Please go back and allow location access.</span>';
+} else {
+    reverseGeocode(userLat, userLng);
+}
+
+// ---------------- Reverse Geocode ----------------
+async function reverseGeocode(lat, lng) {
+    try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+        
+        if (!res.ok) {
+            throw new Error('Failed to fetch location data');
+        }
+        
+        const data = await res.json();
+        userPlace = data.address.city || data.address.town || data.address.village || data.address.county || "Unknown Area";
+        locationInfo.innerHTML = `📍 Your location: <strong>${userPlace}</strong>`;
+        localStorage.setItem("userPlace", userPlace);
+    } catch (err) {
+        console.error("Reverse geocoding error:", err);
+        locationInfo.innerHTML = '<span style="color: #c33;">⚠️ Could not determine your location. Search will show all results.</span>';
+        userPlace = "";
+    }
+}
+
+// ---------------- Search Medicines ----------------
+searchBtn.addEventListener("click", searchMedicines);
+
+// Allow Enter key to trigger search
+medicineInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+        searchMedicines();
+    }
+});
+
+async function searchMedicines() {
+    const input = medicineInput.value.trim().toLowerCase();
+    resultsDiv.innerHTML = "";
+
+    // Validation
+    if (!input) {
+        resultsDiv.innerHTML = '<div class="error-message">⚠️ Please enter a medicine name to search!</div>';
+        return;
+    }
+
+    if (input.length < 2) {
+        resultsDiv.innerHTML = '<div class="error-message">⚠️ Please enter at least 2 characters to search.</div>';
+        return;
+    }
+
+    // Show loading state
+    resultsDiv.innerHTML = '<div class="loading">Searching for pharmacies with ' + input + '</div>';
+    searchBtn.disabled = true;
+
+    try {
+        const snapshot = await get(ref(db, "medicines"));
+        
+        if (!snapshot.exists()) {
+            resultsDiv.innerHTML = '<div class="info-message">ℹ️ No medicines found in the database. Please check back later.</div>';
+            searchBtn.disabled = false;
+            return;
+        }
+
+        const medicines = snapshot.val();
+        let pharmacies = [];
+
+        // Collect all pharmacies that have the medicine
+        Object.entries(medicines).forEach(([key, data]) => {
+            // Check if medicine name matches
+            const nameMatch = data.name && data.name.toLowerCase().includes(input);
+
+            if (nameMatch) {
+                pharmacies.push({
+                    id: key,
+                    name: data.name,
+                    price: data.price,
+                    location: data.location || "Location not specified",
+                    pharmacyName: data.pharmacy || data.pharmacyName || "Pharmacy name not available",
+                    distance: calculateDistance(data.location)
+                });
+            }
+        });
+
+        // Sort by location match (prioritize user's location)
+        if (userPlace) {
+            pharmacies.sort((a, b) => {
+                const aMatch = a.location.toLowerCase().includes(userPlace.toLowerCase());
+                const bMatch = b.location.toLowerCase().includes(userPlace.toLowerCase());
+                if (aMatch && !bMatch) return -1;
+                if (!aMatch && bMatch) return 1;
+                return 0;
+            });
+        }
+
+        // Display results
+        if (pharmacies.length === 0) {
+            resultsDiv.innerHTML = `
+                <div class="info-message">
+                    ℹ️ No pharmacies found with "${input}" in your area.
+                    <br><br>
+                    <strong>Suggestions:</strong>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Check your spelling</li>
+                        <li>Try a different medicine name</li>
+                        <li>Search for generic name instead of brand name</li>
+                    </ul>
+                </div>
+            `;
+        } else {
+            let resultsHTML = `<div class="pharmacy-count">Found ${pharmacies.length} pharmacy${pharmacies.length > 1 ? 'ies' : ''} with "${input}"</div>`;
+            
+            pharmacies.forEach((pharmacy) => {
+                const locationBadge = userPlace && pharmacy.location.toLowerCase().includes(userPlace.toLowerCase()) 
+                    ? '<span style="background: #4caf50; color: white; padding: 3px 8px; border-radius: 3px; font-size: 12px; margin-left: 10px;">Near You</span>' 
+                    : '';
+                
+                resultsHTML += `
+                    <div class="card">
+                        <h3>${capitalizeWords(pharmacy.name)}</h3>
+                        <p><strong>💰 Price:</strong> ₹${pharmacy.price}</p>
+                        <p><strong>🏪 Pharmacy:</strong> ${pharmacy.pharmacyName}</p>
+                        <p><strong>📍 Location:</strong> ${pharmacy.location} ${locationBadge}</p>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = resultsHTML;
+        }
+
+    } catch (err) {
+        console.error("Search error:", err);
+        resultsDiv.innerHTML = `
+            <div class="error-message">
+                ❌ Error fetching medicines from the database.
+                <br><br>
+                <strong>Error details:</strong> ${err.message}
+                <br><br>
+                Please try again or contact support if the problem persists.
+            </div>
+        `;
+    } finally {
+        searchBtn.disabled = false;
+    }
+}
+
+// Helper function to capitalize words
+function capitalizeWords(str) {
+    return str.split(' ').map(word => 
+        word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    ).join(' ');
+}
+
+// Helper function to calculate distance (basic text matching)
+function calculateDistance(location) {
+    if (!userPlace || !location) return Infinity;
+    return location.toLowerCase().includes(userPlace.toLowerCase()) ? 0 : 1;
+}
+</script>
+
+</body>
+</html>
