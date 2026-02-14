@@ -2,21 +2,171 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Pharmacy Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Dashboard - MedNear</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { font-family: Arial, sans-serif; background: #f4f6f9; text-align: center; margin-top: 50px; }
-        .box { background: white; width: 350px; margin: auto; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        input, button { width: 90%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #ccc; }
-        button { cursor: pointer; background-color: #28a745; color: white; border: none; }
-        button:hover { background-color: #218838; }
-        #logoutBtn { background-color: #dc3545; }
-        #logoutBtn:hover { background-color: #c82333; }
-        #message { margin-top: 10px; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #b8dce8 0%, #7ec8e3 50%, #5eb9e5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .box {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #5eb9e5 0%, #4aa8d8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 4px 15px rgba(94, 185, 229, 0.3);
+        }
+
+        .logo i {
+            color: white;
+            font-size: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #2c5f7f;
+            font-size: 28px;
+            margin-bottom: 30px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 14px 18px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        input {
+            background: white;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #5eb9e5;
+            box-shadow: 0 0 0 3px rgba(94, 185, 229, 0.1);
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+        }
+
+        button {
+            cursor: pointer;
+            background: linear-gradient(135deg, #28a745 0%, #20903b 100%);
+            color: white;
+            border: none;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        #logoutBtn {
+            background: transparent;
+            color: #dc3545;
+            border: 2px solid #dc3545;
+            box-shadow: none;
+        }
+
+        #logoutBtn:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        #message {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 600;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        #message:not(:empty) {
+            display: block;
+        }
+
+        #message.success {
+            color: #28a745;
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        #message.error {
+            color: #dc3545;
+            background: #fee;
+            border-left: 4px solid #dc3545;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 25px 0;
+        }
+
+        @media (max-width: 480px) {
+            .box {
+                padding: 30px 20px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+        }
     </style>
 </head>
 <body>
 
 <div class="box">
+    <div class="logo">
+        <i class="fas fa-hospital"></i>
+    </div>
     <h2>Pharmacy Dashboard</h2>
 
     <input type="text" id="pharmacyName" placeholder="Pharmacy Name">
@@ -26,6 +176,9 @@
     
 
     <button id="addMedicineBtn">Add Medicine</button>
+    
+    <div class="divider"></div>
+    
     <button id="logoutBtn">Logout</button>
 
     <p id="message"></p>
@@ -52,44 +205,48 @@
 
     // ---------------- Add Medicine ----------------
     addMedicineBtn.addEventListener("click", async () => {
-   const pharmacyNameInput = document.getElementById("pharmacyName");
+        const pharmacyNameInput = document.getElementById("pharmacyName");
 
-    const name = medicineNameInput.value.trim().toLowerCase();
-    const price = priceInput.value.trim();
-    const location = locationInput.value.trim();
-    const user = auth.currentUser;
+        const pharmacyName = pharmacyNameInput.value.trim();
+        const name = medicineNameInput.value.trim().toLowerCase();
+        const price = priceInput.value.trim();
+        const location = locationInput.value.trim();
+        const user = auth.currentUser;
 
-    if (!pharmacyName || !name || !price || !location) {
-        msg.style.color = "red";
-        msg.innerText = "Please fill all fields!";
-        return;
-    }
+        if (!pharmacyName || !name || !price || !location) {
+            msg.style.color = "red";
+            msg.className = "error";
+            msg.innerText = "Please fill all fields!";
+            return;
+        }
 
-    try {
-        const medicinesRef = ref(db, "medicines");
-        const newRef = push(medicinesRef);
+        try {
+            const medicinesRef = ref(db, "medicines");
+            const newRef = push(medicinesRef);
 
-        await set(newRef, {
-            pharmacyName,   // <-- store pharmacy name here
-            name,
-            price,
-            location,
-            pharmacyId: user.uid
-        });
+            await set(newRef, {
+                pharmacyName,   // <-- store pharmacy name here
+                name,
+                price,
+                location,
+                pharmacyId: user.uid
+            });
 
-        msg.style.color = "green";
-        msg.innerText = "Medicine added successfully!";
+            msg.style.color = "green";
+            msg.className = "success";
+            msg.innerText = "Medicine added successfully!";
 
-        pharmacyNameInput.value = "";
-        medicineNameInput.value = "";
-        priceInput.value = "";
-        locationInput.value = "";
+            pharmacyNameInput.value = "";
+            medicineNameInput.value = "";
+            priceInput.value = "";
+            locationInput.value = "";
 
-    } catch (error) {
-        msg.style.color = "red";
-        msg.innerText = "Error: " + error.message;
-    }
-});
+        } catch (error) {
+            msg.style.color = "red";
+            msg.className = "error";
+            msg.innerText = "Error: " + error.message;
+        }
+    });
 
     // ---------------- Logout ----------------
     logoutBtn.addEventListener("click", async () => {
@@ -98,11 +255,11 @@
             window.location.href = "pharmacy_login.html";
         } catch (error) {
             msg.style.color = "red";
+            msg.className = "error";
             msg.innerText = "Error logging out: " + error.message;
         }
     });
 </script>
-
 
 </body>
 </html>

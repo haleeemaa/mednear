@@ -1,39 +1,364 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>MedNear</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedNear - Your Partner in Health and Wellness</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-<h1>MedNear</h1>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-shield-heart"></i>
+                <span>MedNear</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <button class="btn-secondary" onclick="goToPharmacy()">
+                    <i class="fas fa-store"></i> For Pharmacies
+                </button>
+            </div>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
 
-<button onclick="goToSearch()">Search Medicines</button>
-<button onclick="goToPharmacy()">Pharmacy Login</button>
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="badge">
+                    <i class="fas fa-pills"></i> Medical & Healthcare Platform
+                </div>
+                <h1 class="hero-title">
+                    Making Health Easy<br>
+                    <span class="gradient-text">and Accessible</span>
+                </h1>
+                <p class="hero-description">
+                    Find medicines at nearby pharmacies instantly. Compare prices, check availability, 
+                    and get the best healthcare deals in your area.
+                </p>
+                <div class="hero-buttons">
+                    <button class="btn-primary" onclick="goToSearch()">
+                        <i class="fas fa-search"></i> Search Medicines
+                    </button>
+                    <button class="btn-outline">
+                        <i class="fas fa-play-circle"></i> How It Works
+                    </button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>870+</h3>
+                            <p>Partner Pharmacies</p>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-capsules"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>150K+</h3>
+                            <p>Medicines Available</p>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>50K+</h3>
+                            <p>Happy Users</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="floating-card card-1">
+                    <i class="fas fa-heartbeat"></i>
+                    <div>
+                        <h4>No. 1</h4>
+                        <p>Top Medicine Finder</p>
+                    </div>
+                </div>
+                <div class="floating-card card-2">
+                    <i class="fas fa-chart-line"></i>
+                    <div>
+                        <h4>10,325</h4>
+                        <p>Searches Today</p>
+                    </div>
+                </div>
+                <div class="floating-card card-3">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <h4>24/7</h4>
+                        <p>Support Available</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-wave">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"></path>
+            </svg>
+        </div>
+    </section>
 
-<script>
-    function goToSearch() {
-        // Ask for location before going
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    localStorage.setItem("userLat", position.coords.latitude);
-                    localStorage.setItem("userLng", position.coords.longitude);
-                    window.location.href = "search.html";
-                },
-                function() {
-                    alert("Location permission denied.");
-                }
-            );
-        } else {
-            alert("Geolocation not supported by browser.");
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Our Services</span>
+                <h2>Your Partner in<br><span class="gradient-text">Health and Wellness</span></h2>
+                <p>We are dedicated to providing you with the best healthcare solutions</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-search-location"></i>
+                    </div>
+                    <h3>Find Medicines</h3>
+                    <p>Search for any medicine and find nearby pharmacies with real-time availability and prices.</p>
+                    <a href="#" class="service-link">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="service-card featured">
+                    <div class="featured-badge">Popular</div>
+                    <div class="service-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <h3>Compare Prices</h3>
+                    <p>Get the best deals by comparing medicine prices across multiple pharmacies in your area.</p>
+                    <a href="#" class="service-link">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>24/7 Support</h3>
+                    <p>Our dedicated support team is always available to help you with any queries or concerns.</p>
+                    <a href="#" class="service-link">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <div class="features-grid">
+                <div class="features-content">
+                    <span class="section-badge">Why Choose Us</span>
+                    <h2>Healthcare Made<br><span class="gradient-text">Simple & Smart</span></h2>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Fully Responsive Design</h4>
+                                <p>Access MedNear seamlessly on any device - desktop, tablet, or mobile.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Real-Time Updates</h4>
+                                <p>Get instant updates on medicine availability and pricing information.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Secure & Private</h4>
+                                <p>Your health information is protected with enterprise-grade security.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Latest Technology</h4>
+                                <p>Built with modern frameworks ensuring fast and reliable performance.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="goToSearch()">
+                        Get Started Now <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div class="features-image">
+                    <!-- Image area - you can add your own image here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Ready to Find Your Medicine?</h2>
+                <p>Join thousands of users who trust MedNear for their healthcare needs</p>
+                <button class="btn-primary large" onclick="goToSearch()">
+                    <i class="fas fa-search"></i> Search Medicines Now
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-logo">
+                        <i class="fas fa-shield-heart"></i>
+                        <span>MedNear</span>
+                    </div>
+                    <p>Making healthcare accessible to everyone, everywhere. Find medicines, compare prices, and stay healthy.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Services</h4>
+                    <ul>
+                        <li><a href="#">Find Medicines</a></li>
+                        <li><a href="#">Compare Prices</a></li>
+                        <li><a href="#">Pharmacy Login</a></li>
+                        <li><a href="#">24/7 Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact Info</h4>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Healthcare St, Medical City</li>
+                        <li><i class="fas fa-phone"></i> +91 1234567890</li>
+                        <li><i class="fas fa-envelope"></i> info@mednear.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 MedNear. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // Close menu when link is clicked
+        document.querySelectorAll('.nav-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navMenu.classList.remove('active');
+            });
+        });
+
+        // Search Medicines with Location
+        function goToSearch() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        localStorage.setItem("userLat", position.coords.latitude);
+                        localStorage.setItem("userLng", position.coords.longitude);
+                        window.location.href = "search.html";
+                    },
+                    function() {
+                        alert("📍 Location permission is required to find nearby pharmacies. Please enable location access.");
+                    }
+                );
+            } else {
+                alert("⚠️ Geolocation is not supported by your browser. Please use a modern browser.");
+            }
         }
-    }
 
-    function goToPharmacy() {
-        window.location.href = "pharmacy_login.html";
-    }
-</script>
+        // Pharmacy Login
+        function goToPharmacy() {
+            window.location.href = "pharmacy_login.html";
+        }
+
+        // Smooth Scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Animate on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.service-card, .feature-item, .stat-item').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
 
 </body>
 </html>

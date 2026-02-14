@@ -5,7 +5,7 @@ import { getDatabase } from "https://www.gstatic.com/firebasejs/10.12.0/firebase
 
 // Your Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyB6ogOOVg_RYrcLWJnNOk",
+  apiKey: "AIzaSyB6ogOOVg_RdzSvl14IpHUj8YrcLWJnNOk",
   authDomain: "mednear2.firebaseapp.com",
   projectId: "mednear2",
   storageBucket: "mednear2.firebaseapp.com",
